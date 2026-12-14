@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEON LIFE | 個人生活管理系統</title>
+<style>
+:root {
+  --bg:#080b13;
+  --panel:#111827;
+  --panel2:#151e30;
+  --cyan:#00eaff;
+  --purple:#a855f7;
+  --green:#39f5a5;
+  --red:#ff5577;
+  --text:#eaf3ff;
+  --muted:#8493aa;
+  --border:rgba(0,234,255,.16);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:"Segoe UI","Microsoft JhengHei",sans-serif;
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+  width:235px;background:#0b111e;
+  border-right:1px solid var(--border);
+  padding:25px 16px;flex-shrink:0;
+}
+.logo{
+  font-size:24px;font-weight:900;letter-spacing:2px;
+  color:var(--cyan);text-shadow:0 0 15px var(--cyan);
+  padding:8px 10px 28px;
+}
+.logo small{display:block;font-size:10px;color:var(--muted);
+  letter-spacing:4px;margin-top:5px}
+.nav-title{font-size:11px;color:var(--muted);
+  padding:15px 12px 8px;letter-spacing:2px}
+.nav-btn{
+  display:flex;align-items:center;gap:12px;width:100%;
+  padding:13px 14px;margin:5px 0;border:1px solid transparent;
+  border-radius:10px;background:transparent;color:#aab8ca;
+  text-align:left;transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+  color:var(--cyan);background:rgba(0,234,255,.09);
+  border-color:var(--border);
+  box-shadow:0 0 15px rgba(0,234,255,.08);
+}
+.sidebar-bottom{
+  margin-top:35px;padding:14px;border:1px solid var(--border);
+  border-radius:12px;background:var(--panel);
+  font-size:12px;color:var(--muted);line-height:1.8;
+}
+main{flex:1;min-width:0;padding:28px 32px}
+.topbar{display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:28px}
+.topbar h1{margin:0;font-size:25px}
+.topbar p{color:var(--muted);font-size:13px;margin:7px 0 0}
+.clock{color:var(--cyan);font-size:14px;text-align:right}
+.page{display:none}
+.page.active{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}}
+.grid{display:grid;gap:18px}
+.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{
+  background:linear-gradient(145deg,#151e30,#0e1523);
+  border:1px solid var(--border);border-radius:15px;
+  padding:20px;box-shadow:0 5px 25px rgba(0,0,0,.18);
+}
+.stat-label{color:var(--muted);font-size:13px}
+.stat-value{font-size:29px;font-weight:800;margin:13px 0 5px}
+.cyan{color:var(--cyan)}
+.purple{color:var(--purple)}
+.green{color:var(--green)}
+.red{color:var(--red)}
+.stat-note{font-size:11px;color:var(--muted)}
+.section-grid{grid-template-columns:1.5fr 1fr;margin-top:20px}
+.card h3{font-size:15px;margin:0 0 18px}
+.progress-track{
+  height:9px;border-radius:10px;background:#253044;
+  overflow:hidden;margin:13px 0;
+}
+.progress-fill{
+  height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));
+  border-radius:10px;transition:width .4s;
+}
+.task-row{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 0;border-bottom:1px solid rgba(255,255,255,.06);
+}
+.task-row:last-child{border:0}
+.task-row .task-name{flex:1;min-width:0;overflow-wrap:anywhere}
+.task-row.done .task-name{
+  text-decoration:line-through;color:var(--muted)
+}
+.task-check{accent-color:var(--cyan);width:17px;height:17px}
+.task-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.btn{
+  border:1px solid var(--cyan);border-radius:8px;
+  background:rgba(0,234,255,.1);color:var(--cyan);
+  padding:9px 14px;transition:.2s;
+}
+.btn:hover{background:var(--cyan);color:#07111b;
+  box-shadow:0 0 15px rgba(0,234,255,.4)}
+.btn-purple{border-color:var(--purple);color:#c995ff;
+  background:rgba(168,85,247,.1)}
+.btn-red{border-color:var(--red);color:var(--red);
+  background:rgba(255,85,119,.08)}
+.btn-small{padding:5px 9px;font-size:11px}
+.toolbar{display:flex;justify-content:space-between;
+  align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.toolbar h2{font-size:20px;margin:0}
+input,select{
+  background:#0a1220;border:1px solid #293951;
+  color:var(--text);padding:11px;border-radius:8px;
+  outline:none;min-width:0;width:100%;
+}
+input:focus,select:focus{border-color:var(--cyan);
+  box-shadow:0 0 8px rgba(0,234,255,.12)}
+input[type=checkbox]{width:auto}
+.form-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;margin-bottom:15px;
+}
+.form-field label{display:block;font-size:12px;
+  color:var(--muted);margin-bottom:7px}
+.form-field.full{grid-column:1/-1}
+.list-card{margin-top:15px}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap}
+.filter-row button.active{background:var(--cyan);color:#07111b}
+.badge{
+  display:inline-block;font-size:10px;padding:4px 8px;
+  border-radius:20px;background:rgba(0,234,255,.1);
+  color:var(--cyan);
+}
+.badge.purple-badge{background:rgba(168,85,247,.15);
+  color:#c995ff}
+.badge.green-badge{background:rgba(57,245,165,.12);
+  color:var(--green)}
+.badge.red-badge{background:rgba(255,85,119,.12);
+  color:var(--red)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:580px}
+th,td{padding:13px 10px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.07);font-size:12px}
+th{color:var(--cyan);font-weight:600}
+td{color:#cbd5e1}
+.empty{text-align:center;color:var(--muted);
+  padding:30px;font-size:13px}
+.countdown-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.count-number{font-size:36px;font-weight:900;color:var(--cyan);
+  margin:10px 0;text-shadow:0 0 12px rgba(0,234,255,.4)}
+.count-label{font-size:11px;color:var(--muted)}
+.chart-grid{grid-template-columns:1fr 1fr}
+canvas{width:100%;height:240px;display:block}
+.legend{display:flex;gap:15px;flex-wrap:wrap;
+  color:var(--muted);font-size:11px;margin-top:10px}
+.dot{display:inline-block;width:8px;height:8px;
+  border-radius:50%;margin-right:5px}
+.week-grid{
+  display:grid;grid-template-columns:repeat(7,minmax(100px,1fr));
+  gap:8px;overflow-x:auto;padding-bottom:8px;
+}
+.day-col{background:#0b1423;border:1px solid var(--border);
+  border-radius:10px;padding:10px;min-height:150px}
+.day-col h4{color:var(--cyan);font-size:12px;text-align:center}
+.class-item{background:rgba(168,85,247,.12);
+  border-left:3px solid var(--purple);border-radius:5px;
+  padding:8px;margin:7px 0;font-size:11px;overflow-wrap:anywhere}
+.class-item strong{display:block;margin-bottom:4px}
+.toast{
+  position:fixed;bottom:20px;right:20px;
+  padding:13px 20px;border-radius:9px;
+  background:#132b36;border:1px solid var(--cyan);
+  color:var(--cyan);z-index:10;
+  opacity:0;transform:translateY(15px);
+  transition:.25s;pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+footer{text-align:center;color:#526177;font-size:11px;
+  margin-top:35px;padding:15px}
+.mobile-menu{display:none}
+@media(max-width:950px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .section-grid,.chart-grid{grid-template-columns:1fr}
+}
+@media(max-width:650px){
+  .layout{display:block}
+  .sidebar{width:100%;padding:12px;position:relative}
+  .logo{padding:8px;font-size:20px}
+  .nav-title,.sidebar-bottom{display:none}
+  .nav-list{display:flex;overflow-x:auto;gap:5px}
+  .nav-btn{white-space:nowrap;width:auto;padding:10px}
+  main{padding:18px 13px}
+  .topbar h1{font-size:19px}
+  .clock{font-size:11px}
+  .countdown-grid{grid-template-columns:1fr 1fr}
+  .form-grid{grid-template-columns:1fr}
+  .form-field.full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<aside class="sidebar">
+  <div class="logo">NEON LIFE
+    <small>PERSONAL LIFE SYSTEM</small>
+  </div>
+  <div class="nav-title">MAIN MENU</div>
+  <div class="nav-list">
+    <button class="nav-btn active" data-page="dashboard">◈ 儀表板</button>
+    <button class="nav-btn" data-page="tasks">✓ 待辦事項</button>
+    <button class="nav-btn" data-page="schedule">▦ 課表管理</button>
+    <button class="nav-btn" data-page="countdown">◷ 重要日子</button>
+    <button class="nav-btn" data-page="statistics">▥ 統計分析</button>
+  </div>
+  <div class="sidebar-bottom">
+    SYSTEM STATUS<br>
+    <span class="green">● SYSTEM ONLINE</span><br>
+    VERSION 1.0.0<br>
+    NEON LIFE PROJECT
+  </div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div>
+    <h1 id="pageTitle">個人生活儀表板</h1>
+    <p id="todayText">管理生活，掌握每一天。</p>
+  </div>
+  <div class="clock">
+    <div id="clock">00:00:00</div>
+    <div id="dateText"></div>
+  </div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="page active" id="dashboard">
+  <div class="grid stats-grid">
+    <div class="card">
+      <div class="stat-label">總待辦事項</div>
+      <div class="stat-value cyan" id="totalTasks">0</div>
+      <div class="stat-note">TOTAL TASKS</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">已完成事項</div>
+      <div class="stat-value green" id="doneTasks">0</div>
+      <div class="stat-note">COMPLETED</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">目前課程數</div>
+      <div class="stat-value purple" id="totalClasses">0</div>
+      <div class="stat-note">WEEKLY CLASSES</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">重要事件</div>
+      <div class="stat-value red" id="totalEvents">0</div>
+      <div class="stat-note">UPCOMING EVENTS</div>
+    </div>
+  </div>
+
+  <div class="grid section-grid">
+    <div class="card">
+      <h3>今日任務完成進度</h3>
+      <div style="display:flex;justify-content:space-between">
+        <span class="stat-label">DAILY PROGRESS</span>
+        <strong class="cyan" id="progressText">0%</strong>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar" style="width:0%"></div>
+      </div>
+      <div class="stat-note" id="progressNote">今天還沒有任務。</div>
+      <h3 style="margin-top:28px">今日待辦清單</h3>
+      <div id="todayTasks"></div>
+      <button class="btn btn-small" onclick="showPage('tasks')">管理全部任務 →</button>
+    </div>
+
+    <div class="card">
+      <h3>即將到來的重要日子</h3>
+      <div id="upcomingEvents"></div>
+      <button class="btn btn-small btn-purple"
+        onclick="showPage('countdown')">管理倒數事件 →</button>
+      <h3 style="margin-top:28px">系統資訊</h3>
+      <div class="task-meta">資料儲存：瀏覽器 LocalStorage</div>
+      <div class="task-meta">系統狀態：<span class="green">正常運作</span></div>
+      <div class="task-meta">介面版本：NEON LIFE 1.0</div>
+    </div>
+  </div>
+</section>
+
+<!-- TASKS -->
+<section class="page" id="tasks">
+  <div class="toolbar">
+    <h2>✓ 待辦事項管理</h2>
+    <span class="badge">TASK MANAGER</span>
+  </div>
+  <div class="card">
+    <h3>新增任務</h3>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>任務名稱</label>
+        <input id="taskName" placeholder="例如：完成程式設計作業">
+      </div>
+      <div class="form-field">
+        <label>截止日期</label>
+        <input type="date" id="taskDate">
+      </div>
+      <div class="form-field">
+        <label>任務分類</label>
+        <select id="taskCategory">
+          <option>課業</option>
+          <option>生活</option>
+          <option>工作</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>優先程度</label>
+        <select id="taskPriority">
+          <option value="一般">一般</option>
+          <option value="重要">重要</option>
+          <option value="緊急">緊急</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" onclick="addTask()">＋ 新增任務</button>
+  </div>
+  <div class="card list-card">
+    <div class="toolbar">
+      <h3 style="margin:0">任務清單</h3>
+      <div class="filter-row">
+        <button class="btn btn-small active" onclick="filterTasks('all',this)">全部</button>
+        <button class="btn btn-small" onclick="filterTasks('pending',this)">未完成</button>
+        <button class="btn btn-small" onclick="filterTasks('done',this)">已完成</button>
+      </div>
+    </div>
+    <div id="taskList"></div>
+  </div>
+</section>
+
+<!-- SCHEDULE -->
+<section class="page" id="schedule">
+  <div class="toolbar">
+    <h2>▦ 每週課表管理</h2>
+    <span class="badge purple-badge">WEEKLY SCHEDULE</span>
+  </div>
+  <div class="card">
+    <h3>新增課程</h3>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>課程名稱</label>
+        <input id="className" placeholder="例如：程式設計">
+      </div>
+      <div class="form-field">
+        <label>上課星期</label>
+        <select id="classDay">
+          <option value="1">星期一</option>
+          <option value="2">星期二</option>
+          <option value="3">星期三</option>
+          <option value="4">星期四</option>
+          <option value="5">星期五</option>
+          <option value="6">星期六</option>
+          <option value="0">星期日</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>開始時間</label>
+        <input type="time" id="classStart">
+      </div>
+      <div class="form-field">
+        <label>結束時間</label>
+        <input type="time" id="classEnd">
+      </div>
+      <div class="form-field full">
+        <label>教室 / 地點</label>
+        <input id="classRoom" placeholder="例如：教學大樓 A203">
+      </div>
+    </div>
+    <button class="btn" onclick="addClass()">＋ 新增課程</button>
+  </div>
+  <div class="card list-card">
+    <h3>我的每週課表</h3>
+    <div class="week-grid" id="weekGrid"></div>
+  </div>
+  <div class="card list-card">
+    <h3>課程資料管理</h3>
+    <div id="classList"></div>
+  </div>
+</section>
+
+<!-- COUNTDOWN -->
+<section class="page" id="countdown">
+  <div class="toolbar">
+    <h2>◷ 重要日子倒數</h2>
+    <span class="badge">EVENT COUNTDOWN</span>
+  </div>
+  <div class="card">
+    <h3>新增重要事件</h3>
+    <div class="form-grid">
+      <div class="form-field">
+        <label>事件名稱</label>
+        <input id="eventName" placeholder="例如：期末考">
+      </div>
+      <div class="form-field">
+        <label>事件日期</label>
+        <input type="date" id="eventDate">
+      </div>
+    </div>
+    <button class="btn" onclick="addEvent()">＋ 新增事件</button>
+  </div>
+  <div class="grid countdown-grid list-card" id="eventGrid"></div>
+</section>
+
+<!-- STATISTICS -->
+<section class="page" id="statistics">
+  <div class="toolbar">
+    <h2>▥ 數據統計分析</h2>
+    <span class="badge">DATA ANALYTICS</span>
+  </div>
+  <div class="grid stats-grid">
+    <div class="card">
+      <div class="stat-label">任務總數</div>
+      <div class="stat-value cyan" id="chartTotal">0</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">完成數量</div>
+      <div class="stat-value green" id="chartDone">0</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">完成率</div>
+      <div class="stat-value purple" id="chartRate">0%</div>
+    </div>
+    <div class="card">
+      <div class="stat-label">未完成</div>
+      <div class="stat-value red" id="chartPending">0</div>
+    </div>
+  </div>
+  <div class="grid chart-grid list-card">
+    <div class="card">
+      <h3>任務完成狀態</h3>
+      <canvas id="pieChart" width="500" height="260"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#00eaff"></i>已完成</span>
+        <span><i class="dot" style="background:#a855f7"></i>未完成</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>各類任務分布</h3>
+      <canvas id="barChart" width="500" height="260"></canvas>
+      <div class="legend">
+        <span><i class="dot" style="background:#00eaff"></i>任務數量</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>NEON LIFE © 2026 | PERSONAL LIFE MANAGEMENT SYSTEM</footer>
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ======================================
+// 1. 資料管理與儲存
+// ======================================
+
+const STORAGE_KEY = "neonLifeData_v1";
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const data = JSON.parse(raw);
+      return {
+        tasks:Array.isArray(data.tasks)?data.tasks:[],
+        classes:Array.isArray(data.classes)?data.classes:[],
+        events:Array.isArray(data.events)?data.events:[]
+      };
+    }
+  }catch(error){
+    console.error("資料讀取失敗",error);
+  }
+  return {tasks:[],classes:[],events:[]};
+}
+
+let db = loadData();
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(db));
+    return true;
+  }catch(error){
+    notify("儲存失敗，請檢查瀏覽器儲存空間");
+    return false;
+  }
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function uid(){
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+}
+
+function notify(message){
+  const toast=document.getElementById("toast");
+  toast.textContent=message;
+  toast.classList.add("show");
+  clearTimeout(notify.timer);
+  notify.timer=setTimeout(()=>toast.classList.remove("show"),2300);
+}
+
+// 日期以本地時區計算，避免日期偏移
+function localDate(date=new Date()){
+  const y=date.getFullYear();
+  const m=String(date.getMonth()+1).padStart(2,"0");
+  const d=String(date.getDate()).padStart(2,"0");
+  return `${y}-${m}-${d}`;
+}
+
+function dayDifference(dateString){
+  const [y,m,d]=dateString.split("-").map(Number);
+  const target=Date.UTC(y,m-1,d);
+  const now=new Date();
+  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  return Math.round((target-today)/86400000);
+}
+
+// ======================================
+// 2. 頁面切換
+// ======================================
+
+const pageNames={
+  dashboard:"個人生活儀表板",
+  tasks:"待辦事項管理",
+  schedule:"每週課表管理",
+  countdown:"重要日子倒數",
+  statistics:"數據統計分析"
+};
+
+function showPage(page){
+  document.querySelectorAll(".page").forEach(el=>{
+    el.classList.toggle("active",el.id===page);
+  });
+  document.querySelectorAll(".nav-btn").forEach(el=>{
+    el.classList.toggle("active",el.dataset.page===page);
+  });
+  document.getElementById("pageTitle").textContent=pageNames[page];
+  if(page==="statistics") drawCharts();
+  refreshAll();
+}
+
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+
+function updateClock(){
+  const now=new Date();
+  document.getElementById("clock").textContent=
+    now.toLocaleTimeString("zh-TW",{hour12:false});
+  document.getElementById("dateText").textContent=
+    now.toLocaleDateString("zh-TW");
+  document.getElementById("todayText").textContent=
+    now.toLocaleDateString("zh-TW",{
+      year:"numeric",month:"long",day:"numeric",weekday:"long"
+    })+"，管理生活，掌握每一天。";
+}
+setInterval(updateClock,1000);
+updateClock();
+
+// ======================================
+// 3. 待辦事項
+// ======================================
+
+let currentFilter="all";
+
+function addTask(){
+  const name=document.getElementById("taskName").value.trim();
+  const date=document.getElementById("taskDate").value;
+  if(!name){notify("請輸入任務名稱");return;}
+  db.tasks.push({
+    id:uid(),name,date,
+    category:document.getElementById("taskCategory").value,
+    priority:document.getElementById("taskPriority").value,
+    done:false,created:localDate()
+  });
+  saveData();
+  document.getElementById("taskName").value="";
+  document.getElementById("taskDate").value="";
+  notify("任務新增成功！");
+  refreshAll();
+}
+
+function toggleTask(id){
+  const task=db.tasks.find(t=>t.id===id);
+  if(!task)return;
+  task.done=!task.done;
+  saveData();
+  refreshAll();
+}
+
+function deleteTask(id){
+  if(!confirm("確定要刪除此任務嗎？"))return;
+  db.tasks=db.tasks.filter(t=>t.id!==id);
+  saveData();
+  notify("任務已刪除");
+  refreshAll();
+}
+
+function filterTasks(filter,button){
+  currentFilter=filter;
+  document.querySelectorAll(".filter-row .btn")
+    .forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+  renderTasks();
+}
+
+function renderTasks(){
+  const list=document.getElementById("taskList");
+  let tasks=[...db.tasks].sort((a,b)=>
+    Number(a.done)-Number(b.done)
+  );
+  if(currentFilter==="pending")tasks=tasks.filter(t=>!t.done);
+  if(currentFilter==="done")tasks=tasks.filter(t=>t.done);
+
+  if(!tasks.length){
+    list.innerHTML='<div class="empty">目前沒有符合條件的任務。</div>';
+    return;
+  }
+
+  list.innerHTML=tasks.map(t=>`
+    <div class="task-row ${t.done?"done":""}">
+      <input class="task-check" type="checkbox"
+        ${t.done?"checked":""}
+        onchange="toggleTask('${t.id}')">
+      <div class="task-name">
+        <div>${escapeHTML(t.name)}</div>
+        <div class="task-meta">
+          ${escapeHTML(t.category)} ·
+          ${t.date?escapeHTML(t.date):"未設定期限"} ·
+          <span class="${t.priority==="緊急"?"red":t.priority==="重要"?"purple":"cyan"}">
+            ${escapeHTML(t.priority)}
+          </span>
+        </div>
+      </div>
+      <button class="btn btn-small btn-red"
+        onclick="deleteTask('${t.id}')">刪除</button>
+    </div>
+  `).join("");
+}
+
+// ======================================
+// 4. 課表管理
+// ======================================
+
+const days=[
+  {id:1,name:"星期一"},
+  {id:2,name:"星期二"},
+  {id:3,name:"星期三"},
+  {id:4,name:"星期四"},
+  {id:5,name:"星期五"},
+  {id:6,name:"星期六"},
+  {id:0,name:"星期日"}
+];
+
+function addClass(){
+  const name=document.getElementById("className").value.trim();
+  const start=document.getElementById("classStart").value;
+  const end=document.getElementById("classEnd").value;
+
+  if(!name||!start||!end){
+    notify("請填寫課程名稱與時間");
+    return;
+  }
+  if(start>=end){
+    notify("結束時間必須晚於開始時間");
+    return;
+  }
+
+  db.classes.push({
+    id:uid(),name,
+    day:Number(document.getElementById("classDay").value),
+    start,end,
+    room:document.getElementById("classRoom").value.trim()
+  });
+  saveData();
+  document.getElementById("className").value="";
+  document.getElementById("classRoom").value="";
+  document.getElementById("classStart").value="";
+  document.getElementById("classEnd").value="";
+  notify("課程新增成功！");
+  refreshAll();
+}
+
+function deleteClass(id){
+  if(!confirm("確定刪除此課程嗎？"))return;
+  db.classes=db.classes.filter(c=>c.id!==id);
+  saveData();
+  notify("課程已刪除");
+  refreshAll();
+}
+
+function renderSchedule(){
+  const grid=document.getElementById("weekGrid");
+  grid.innerHTML=days.map(day=>{
+    const classes=db.classes.filter(c=>c.day===day.id)
+      .sort((a,b)=>a.start.localeCompare(b.start));
+    return `
+      <div class="day-col">
+        <h4>${day.name}</h4>
+        ${classes.length?classes.map(c=>`
+          <div class="class-item">
+            <strong>${escapeHTML(c.name)}</strong>
+            ${escapeHTML(c.start)} - ${escapeHTML(c.end)}
+            <div>${escapeHTML(c.room||"未設定教室")}</div>
+          </div>
+        `).join(""):'<div class="task-meta">無課程</div>'}
+      </div>`;
+  }).join("");
+
+  const list=document.getElementById("classList");
+  const classes=[...db.classes].sort((a,b)=>
+    days.findIndex(d=>d.id===a.day)-days.findIndex(d=>d.id===b.day)
+    ||a.start.localeCompare(b.start)
+  );
+
+  if(!classes.length){
+    list.innerHTML='<div class="empty">尚未新增課程。</div>';
+    return;
+  }
+
+  list.innerHTML=`
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>星期</th><th>課程名稱</th><th>時間</th><th>教室</th><th>操作</th>
+        </tr></thead>
+        <tbody>
+          ${classes.map(c=>`
+            <tr>
+              <td>${days.find(d=>d.id===c.day).name}</td>
+              <td>${escapeHTML(c.name)}</td>
+              <td>${escapeHTML(c.start)}-${escapeHTML(c.end)}</td>
+              <td>${escapeHTML(c.room||"未設定")}</td>
+              <td><button class="btn btn-small btn-red"
+                onclick="deleteClass('${c.id}')">刪除</button></td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ======================================
+// 5. 重要日子倒數
+// ======================================
+
+function addEvent(){
+  const name=document.getElementById("eventName").value.trim();
+  const date=document.getElementById("eventDate").value;
+  if(!name||!date){notify("請輸入事件名稱及日期");return;}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){
+    notify("日期格式不正確");return;
+  }
+  const [y,m,d]=date.split("-").map(Number);
+  const check=new Date(y,m-1,d);
+  if(check.getFullYear()!==y||check.getMonth()!==m-1||check.getDate()!==d){
+    notify("請輸入有效日期");return;
+  }
+
+  db.events.push({id:uid(),name,date});
+  saveData();
+  document.getElementById("eventName").value="";
+  document.getElementById("eventDate").value="";
+  notify("重要事件新增成功！");
+  refreshAll();
+}
+
+function deleteEvent(id){
+  if(!confirm("確定刪除此事件嗎？"))return;
+  db.events=db.events.filter(e=>e.id!==id);
+  saveData();
+  notify("事件已刪除");
+  refreshAll();
+}
+
+function renderEvents(){
+  const grid=document.getElementById("eventGrid");
+  const events=[...db.events].sort((a,b)=>a.date.localeCompare(b.date));
+
+  if(!events.length){
+    grid.innerHTML='<div class="card empty">尚未新增重要事件。</div>';
+    return;
+  }
+
+  grid.innerHTML=events.map(e=>{
+    const diff=dayDifference(e.date);
+    let label=diff>0?`還有 ${diff} 天`:
+      diff===0?"就是今天！":`已過 ${Math.abs(diff)} 天`;
+    return `
+      <div class="card">
+        <div class="stat-label">IMPORTANT EVENT</div>
+        <h3 style="margin:13px 0">${escapeHTML(e.name)}</h3>
+        <div class="count-number">${diff>0?diff:diff===0?"TODAY":"已過"}</div>
+        <div class="count-label">${label}</div>
+        <div class="task-meta" style="margin:12px 0">
+          日期：${escapeHTML(e.date)}
+        </div>
+        <button class="btn btn-small btn-red"
+          onclick="deleteEvent('${e.id}')">刪除事件</button>
+      </div>`;
+  }).join("");
+}
+
+// ======================================
+// 6. 儀表板
+// ======================================
+
+function renderDashboard(){
+  const total=db.tasks.length;
+  const done=db.tasks.filter(t=>t.done).length;
+  const classes=db.classes.length;
+  const events=db.events.length;
+
+  document.getElementById("totalTasks").textContent=total;
+  document.getElementById("doneTasks").textContent=done;
+  document.getElementById("totalClasses").textContent=classes;
+  document.getElementById("totalEvents").textContent=events;
+
+  const today=localDate();
+  const todayTasks=db.tasks.filter(t=>t.date===today);
+  const todayDone=todayTasks.filter(t=>t.done).length;
+  const rate=todayTasks.length?
+    Math.round(todayDone/todayTasks.length*100):0;
+
+  document.getElementById("progressText").textContent=rate+"%";
+  document.getElementById("progressBar").style.width=rate+"%";
+  document.getElementById("progressNote").textContent=
+    todayTasks.length?
+    `今天已完成 ${todayDone} / ${todayTasks.length} 項任務`:
+    "今天還沒有設定截止日期為今日的任務。";
+
+  const todayList=document.getElementById("todayTasks");
+  if(!todayTasks.length){
+    todayList.innerHTML='<div class="empty">今日沒有待辦任務。</div>';
+  }else{
+    todayList.innerHTML=todayTasks.slice(0,5).map(t=>`
+      <div class="task-row ${t.done?"done":""}">
+        <input class="task-check" type="checkbox"
+          ${t.done?"checked":""}
+          onchange="toggleTask('${t.id}')">
+        <span class="task-name">${escapeHTML(t.name)}</span>
+      </div>
+    `).join("");
+  }
+
+  const upcoming=document.getElementById("upcomingEvents");
+  const future=db.events.filter(e=>dayDifference(e.date)>=0)
+    .sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+
+  upcoming.innerHTML=future.length?future.map(e=>`
+    <div class="task-row">
+      <div style="flex:1">
+        <div>${escapeHTML(e.name)}</div>
+        <div class="task-meta">${escapeHTML(e.date)}</div>
+      </div>
+      <span class="badge">${dayDifference(e.date)} 天</span>
+    </div>
+  `).join(""):'<div class="empty">目前沒有即將到來的事件。</div>';
+}
+
+// ======================================
+// 7. 統計圖表：Canvas 繪製
+// ======================================
+
+function drawCharts(){
+  const total=db.tasks.length;
+  const done=db.tasks.filter(t=>t.done).length;
+  const pending=total-done;
+  const rate=total?Math.round(done/total*100):0;
+
+  document.getElementById("chartTotal").textContent=total;
+  document.getElementById("chartDone").textContent=done;
+  document.getElementById("chartRate").textContent=rate+"%";
+  document.getElementById("chartPending").textContent=pending;
+
+  drawPie(done,pending);
+  drawBars();
+}
+
+function setupCanvas(id){
+  const canvas=document.getElementById(id);
+  const rect=canvas.getBoundingClientRect();
+  const ratio=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,rect.width)*ratio;
+  canvas.height=240*ratio;
+  const ctx=canvas.getContext("2d");
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  return {ctx,w:rect.width,h:240};
+}
+
+function drawPie(done,pending){
+  const {ctx,w,h}=setupCanvas("pieChart");
+  const x=w/2,y=115,r=78;
+  const total=done+pending;
+
+  ctx.clearRect(0,0,w,h);
+  if(total===0){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.strokeStyle="#293951";ctx.lineWidth=22;ctx.stroke();
+    ctx.fillStyle="#8493aa";ctx.font="13px sans-serif";
+    ctx.textAlign="center";ctx.fillText("尚無資料",x,y+5);
+    return;
+  }
+
+  let start=-Math.PI/2;
+  [
+    {value:done,color:"#00eaff"},
+    {value:pending,color:"#a855f7"}
+  ].forEach(item=>{
+    const end=start+item.value/total*Math.PI*2;
+    ctx.beginPath();
+    ctx.arc(x,y,r,start,end);
+    ctx.strokeStyle=item.color;
+    ctx.lineWidth=23;
+    ctx.lineCap="butt";
+    ctx.stroke();
+    start=end;
+  });
+
+  ctx.fillStyle="#eaf3ff";
+  ctx.font="bold 22px sans-serif";
+  ctx.textAlign="center";
+  ctx.fillText(Math.round(done/total*100)+"%",x,y+4);
+  ctx.fillStyle="#8493aa";
+  ctx.font="11px sans-serif";
+  ctx.fillText("完成率",x,y+23);
+}
+
+function drawBars(){
+  const {ctx,w,h}=setupCanvas("barChart");
+  ctx.clearRect(0,0,w,h);
+
+  const categories=["課業","生活","工作","其他"];
+  const values=categories.map(cat=>
+    db.tasks.filter(t=>t.category===cat).length
+  );
+  const max=Math.max(1,...values);
+  const left=35,bottom=200,top=25;
+  const chartH=bottom-top;
+  const barWidth=Math.min(45,(w-80)/8);
+  const gap=(w-left-25)/categories.length;
+
+  ctx.strokeStyle="#293951";
+  ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const y=bottom-chartH*i/4;
+    ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(w-12,y);
+    ctx.stroke();
+  }
+
+  categories.forEach((cat,i)=>{
+    const x=left+i*gap+gap/2-barWidth/2;
+    const barH=values[i]/max*(chartH-15);
+    ctx.fillStyle="#00cde9";
+    ctx.shadowColor="#00eaff";
+    ctx.shadowBlur=8;
+    ctx.fillRect(x,bottom-barH,barWidth,barH);
+    ctx.shadowBlur=0;
+    ctx.fillStyle="#eaf3ff";
+    ctx.font="12px sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText(values[i],x+barWidth/2,bottom-barH-8);
+    ctx.fillStyle="#8493aa";
+    ctx.font="11px sans-serif";
+    ctx.fillText(cat,x+barWidth/2,bottom+19);
+  });
+}
+
+// ======================================
+// 8. 全部畫面更新
+// ======================================
+
+function refreshAll(){
+  renderDashboard();
+  renderTasks();
+  renderSchedule();
+  renderEvents();
+  if(document.getElementById("statistics").classList.contains("active")){
+    drawCharts();
+  }
+}
+
+// ======================================
+// 9. 初始設定與示範資料
+// ======================================
+
+// 第一次使用時提供範例，方便展示。
+// 使用者刪除資料後不會再次自動產生。
+
+if(!localStorage.getItem(STORAGE_KEY)){
+  db={
+    tasks:[
+      {id:uid(),name:"完成程式設計作業",date:localDate(),
+        category:"課業",priority:"重要",done:false},
+      {id:uid(),name:"整理本週課程筆記",date:localDate(),
+        category:"課業",priority:"一般",done:true},
+      {id:uid(),name:"購買生活用品",date:"",
+        category:"生活",priority:"一般",done:false},
+      {id:uid(),name:"準備期末報告",date:"",
+        category:"課業",priority:"緊急",done:false}
+    ],
+    classes:[
+      {id:uid(),name:"程式設計",day:1,start:"09:00",
+        end:"11:00",room:"A203"},
+      {id:uid(),name:"英文",day:2,start:"13:00",
+        end:"15:00",room:"B102"},
+      {id:uid(),name:"管理學",day:3,start:"10:00",
+        end:"12:00",room:"C301"}
+    ],
+    events:[
+      {id:uid(),name:"期末考試",date:localDate(
+        new Date(new Date().getFullYear(),new Date().getMonth()+1,15)
+      )},
+      {id:uid(),name:"新年",date:
+        (new Date().getFullYear()+1)+"-01-01"}
+    ]
+  };
+  saveData();
+}
+
+refreshAll();
+
+window.addEventListener("resize",()=>{
+  if(document.getElementById("statistics").classList.contains("active")){
+    drawCharts();
+  }
+});
+</script>
+</body>
+</html>
